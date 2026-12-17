@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7fa" />
+    <meta
+      name="description"
+      content="Try the ResQ personal safety prototype with simulated SMS, a wearable button and a sample walk through Bishkek."
+    />
+    <title>ResQ · Interactive demo</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="demo.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand"><img alt="" src="logo.svg" />ResQ</div>
+        <span class="badge" id="badge"></span>
+        <div class="controls">
+          <button id="help"></button>
+          <div class="langs">
+            <button id="en" lang="en">EN</button
+            ><button id="ru" lang="ru">RU</button>
+          </div>
+          <button id="reset"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="safety" class="card"></section>
+      <section id="contacts" class="card"></section>
+      <section id="map" class="card">
+        <div id="surface">
+          <div id="city">
+            <img alt="" draggable="false" src="bishkek.svg" />
+            <div id="labels"></div>
+            <svg id="track" viewBox="-1350 -1200 2700 2400">
+              <polyline
+                id="trail"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <div id="pin"><span></span><b></b></div>
+          </div>
+        </div>
+        <div id="address"></div>
+        <div class="zoom">
+          <button id="plus"></button><button id="minus"></button
+          ><button id="center"></button>
+        </div>
+        <div id="tracking"></div>
+        <a
+          id="credit"
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener"
+          >© OpenStreetMap contributors</a
+        >
+      </section>
+    </main>
+    <footer class="wrap">
+      <span id="note"></span
+      ><a
+        href="https://github.com/altyshalu/ResQ-Bishkek"
+        target="_blank"
+        rel="noopener"
+        >GitHub ↗</a
+      >
+    </footer>
+    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+    <div role="status" id="toast"></div>
+    <noscript
+      >This interactive demo requires JavaScript. It cannot contact emergency
+      services.</noscript
+    >
+  </body>
+</html>
