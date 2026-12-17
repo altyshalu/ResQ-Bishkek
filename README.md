@@ -1,251 +1,35 @@
-ResQ Mobile Application
+# ResQ Bishkek
 
-📱 Application Overview
+ResQ is an Android prototype for sending an SOS by SMS to contacts you choose. When location data is available, the message includes a Google Maps link. A separate tracking mode periodically shares location updates.
 
-ResQ App is the companion mobile application for the ResQ personal safety device, providing users with intuitive setup, emergency contact management, and real-time safety features.
+> **Demo caution** — A tap on SOS can send real messages. A long press simulates the hardware trigger but calls the same SMS code. Tracking can send repeated messages. Use an isolated emulator with synthetic contacts and mock coordinates. Never use emergency numbers or real personal data for a demo.
 
-🎨 UI/UX Design Philosophy
+## Project history
 
-Minimalist interface – 3 taps or less to trigger emergency
-High-contrast design for low-light situations
-Haptic feedback for all critical actions
-Voice-guided setup for accessibility
-No login required for emergency mode
-📲 Core Screens & Functionality
+The starting point is an exact snapshot of [altyshalu/ResQ001 at c08c9f1](https://github.com/altyshalu/ResQ001/tree/c08c9f184c1a9f5c451ac63e2da91e807918c609), imported on 17 December 2026. The Android app predates this repository. The [original design notes](https://github.com/altyshalu/ResQ001/blob/c08c9f184c1a9f5c451ac63e2da91e807918c609/README.md) describe additional ideas beyond the implemented features.
 
-1. Emergency Screen (Home)
+## Build locally
 
-text
-[ LARGE RED CIRCLE - SOS BUTTON ]
-"Press and hold for 3 seconds"
+Use JDK 17 and Android SDK Platform 34. Open the project root in Android Studio and sync Gradle, or set the Android SDK path and run the Gradle wrapper.
 
-[ Status Indicators ]
-✓ GPS: Active
-✓ Microphone: Ready  
-✓ Network: Connected
-✓ Battery: 87%
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+```
 
-[ Quick Actions ]
-📍 Share Live Location (15 min)
-👥 Quick Check-in
-🚕 Safe Ride Request
-2. Contacts Management
+The debug APK goes to `app/build/outputs/apk/debug/app-debug.apk`. The minimum supported Android version is 7.0 (API 24). The bundled example unit test only checks arithmetic. It does not verify SMS, GPS or Bluetooth behavior.
 
-text
-MY TRUST NETWORK
-[+ Add Emergency Contact]
+## Code map
 
-1. Mom – Primary Contact ✓
-   📞 +996 555 123456
-   ✉️ mom@email.com
-   Last alerted: 2 days ago
+| Component | What to inspect |
+| --- | --- |
+| [ContactsActivity](app/src/main/java/com/example/resq_android/ContactsActivity.kt) | Selecting emergency contacts |
+| [MainActivity](app/src/main/java/com/example/resq_android/MainActivity.kt) | SMS permissions, current and last-known location, SOS and tracking |
+| [BluetoothService](app/src/main/java/com/example/resq_android/BluetoothService.kt) | Paired devices, serial commands and responses |
 
-2. Brother – Secondary Contact
-   📞 +996 777 789012
-   Status: Available
+The on-screen SOS path uses Android's `SmsManager`. A Bluetooth connection alone does not demonstrate that a modem sent a message or that a recipient received it.
 
-3. Local Police – Auto-added
-   📞 102
-   Location-based auto-select
-3. Device Dashboard
+## Checks for the next contribution
 
-text
-RESQ DEVICE #RESQ-7B3K9
-Connected: Now • Battery: 78%
-Last tested: Today, 09:30
+On an isolated emulator, start with no selected contacts and tap SOS. The app should prompt you to select a contact. Select a synthetic contact and deny SMS permission. Check that the app requests permission before attempting to send. Record the emulator API level, expected behavior and observed result in the pull request. Redact contact details and coordinates from logs and screenshots.
 
-[ Controls ]
-▶️ Test Alert (Silent)
-⚙️ Device Settings
-🔋 Battery Saver Mode
-📊 Usage History
-
-[ Device Status ]
-Wi-Fi: Home_Network ✓
-GPS: 5 satellites locked
-Last location update: 2 min ago
-4. Safety Timeline
-
-text
-SAFETY CHECK-INS
-──────────────
-Today, 22:00 – "Heading home"
-📍 Location shared for 30 min
-👥 Notified: Mom, Dad
-
-Jan 14, 20:30 – "Date night check-in"
-⏰ 4-hour timer set
-✅ Manually ended
-
-Jan 12, 18:15 – **EMERGENCY ACTIVATED**
-🚨 SOS triggered (3x press)
-🎙️ 30s audio recorded
-📞 Authorities notified
-✅ Resolved in 8 minutes
-🚀 Key Features
-
-A. Smart Emergency Modes
-
-python
-# Emergency Logic Flow
-if sos_activated:
-    if user_is_moving:          # Walking/Running
-        mode = "FOLLOW_ME"      # Continuous location updates
-    elif loud_noises_detected:  # Audio analysis
-        mode = "SILENT_ALERT"   # No device vibration
-    elif location == "home":    # Geo-fencing
-        mode = "HOME_EMERGENCY" # Notify neighbors
-    else:
-        mode = "STANDARD"       # Standard protocol
-B. Proactive Safety Features
-
-Safe Route Planning
-
-Map integration with crime statistics
-"Walk with me" virtual companion
-Estimated time alerts to contacts
-Automated Check-ins
-
-text
-"Leaving work at 18:00 → Arrive home by 18:45"
-└─ If no arrival by 19:00 → "Are you OK?" prompt
-   └─ No response in 5 min → Notify contact #1
-Discreet Alert Modes
-
-Power Button Trigger: Press phone power button 5x
-Fake Call: Tap to initiate fake incoming call
-Code Words: Text "☕" for "I'm uncomfortable"
-C. Post-Emergency Features
-
-text
-AFTER ACTION REPORT
-──────────────────
-Emergency #045 – Resolved
-• Activated: Jan 15, 22:17
-• Response time: 2:14 min
-• Contacts reached: 3/3
-• Audio recorded: 30s
-• Location accuracy: 8m
-
-[ Actions ]
-📁 Save to safety log
-🔄 Share with counselor
-📋 Export for police report
-⚙️ Adjust settings
-🔧 Technical Implementation
-
-Frontend Stack
-
-Framework: React Native (iOS/Android)
-Maps: Mapbox GL with custom safety layers
-State Management: Redux Toolkit
-UI Library: NativeBase + custom components
-Critical Services
-
-javascript
-// Emergency Service Handler
-class EmergencyService {
-  async triggerSOS() {
-    // 1. Get precise location
-    const location = await this.getEnhancedLocation();
-    
-    // 2. Record ambient audio
-    const audioClip = await this.recordAudio(30);
-    
-    // 3. Compress & encrypt data
-    const payload = this.preparePayload(location, audioClip);
-    
-    // 4. Send via multiple channels
-    await this.sendViaSMS(payload);
-    await this.sendViaEmail(payload);
-    await this.sendToCloud(payload);
-    
-    // 5. Fallback mechanisms
-    this.activateFallbackProtocols();
-  }
-}
-Offline-First Architecture
-
-text
-Device Storage (Encrypted)
-├── Emergency contacts (local copy)
-├── Last known locations
-├️── Pre-written messages
-└── Critical medical info
-
-Sync occurs when:
-• Wi-Fi available
-• Emergency triggered  
-• Manual sync requested
-• App updated
-🛡️ Privacy & Security
-
-Data Protection
-
-End-to-end encryption for all communications
-Local processing of audio (only metadata sent)
-Automatic data purging after 72 hours
-No tracking in non-emergency mode
-Permissions (Minimal)
-
-text
-REQUIRED:
-• Location – Emergency alerts only
-• Microphone – 30s during emergency
-• Contacts – Add emergency contacts
-
-OPTIONAL:
-• Notifications – Check-in reminders
-• Background refresh – Location updates
-Consent Flow
-
-text
-1. "ResQ needs location access"
-   Why: To send accurate coordinates during emergencies
-   Options: [Always] [While Using] [Deny]
-
-2. "Enable critical alerts?"
-   Why: Bypass Do Not Disturb during emergencies
-   Options: [Allow] [Don't Allow]
-
-3. "Add emergency contacts?"
-   Why: Who should we notify if you need help?
-   Options: [Select Contacts] [Skip]
-📊 User Onboarding Flow
-
-First 60 Seconds Setup
-
-text
-1. Welcome screen → "Safety simplified"
-2. Quick permissions → Location + notifications
-3. Add first contact → "Who's your emergency person?"
-4. Device pairing → "Press your ResQ button now"
-5. Test alert → "Try it – we'll notify your contact"
-6. Confirmation → "You're all set!"
-Educational Components
-
-text
-SAFETY TIPS (Daily push)
-• "Did you know? You can trigger SOS by pressing your phone's power button 5 times"
-• "Update your emergency contacts every 6 months"
-• "Test your ResQ device every month – it takes 30 seconds"
-
-SCENARIO TRAINING
-• "You're walking home and feel followed..."
-• "Your date is making you uncomfortable..."
-• "You witness an accident..."
-🚀 Roadmap
-
-Version 2.0 (Q2 2025)
-
-AI Threat Detection: Audio pattern recognition for aggression
-Crowdsourced Safe Spots: User-reported safe locations
-Group Safety: Coordinate safety for friend groups
-Smart Watch Integration: Apple Watch/Android Wear
-Version 3.0 (Q4 2025)
-
-Emergency Services API: Direct integration with local 911/112
-Blockchain Verification: Tamper-proof emergency logs
-AR Safety Navigation: Visual safe route guidance
-Mental Health Resources: Integrated crisis support
-User experience design
+Create a branch from `main`, commit your own changes and open a pull request. Contributors without write access can submit a pull request from a fork.
